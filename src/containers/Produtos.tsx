@@ -1,39 +1,18 @@
-import { Produto as ProdutoType } from '../App'
 import Produto from '../components/Produto'
-
+import { Produto as ProdutoType } from '../types/produto'
 import * as S from './styles'
+import { useGetProdutosQuery } from '../services/request/requestSlice'
 
-type Props = {
-  produtos: ProdutoType[]
-  favoritos: ProdutoType[]
-  adicionarAoCarrinho: (produto: ProdutoType) => void
-  favoritar: (produto: ProdutoType) => void
-}
+const ProdutosComponent = () => {
+  const { data: produtos, isLoading, error } = useGetProdutosQuery()
 
-const ProdutosComponent = ({
-  produtos,
-  favoritos,
-  adicionarAoCarrinho,
-  favoritar
-}: Props) => {
-  const produtoEstaNosFavoritos = (produto: ProdutoType) => {
-    const produtoId = produto.id
-    const IdsDosFavoritos = favoritos.map((f) => f.id)
-
-    return IdsDosFavoritos.includes(produtoId)
-  }
-
+  if (isLoading) return <p>Carregando...</p>
+  if (error) return <p>Erro ao carregar produtos.</p>
   return (
     <>
       <S.Produtos>
-        {produtos.map((produto) => (
-          <Produto
-            estaNosFavoritos={produtoEstaNosFavoritos(produto)}
-            key={produto.id}
-            produto={produto}
-            favoritar={favoritar}
-            aoComprar={adicionarAoCarrinho}
-          />
+        {produtos?.map((produto: ProdutoType) => (
+          <Produto key={produto.id} produto={produto} />
         ))}
       </S.Produtos>
     </>
