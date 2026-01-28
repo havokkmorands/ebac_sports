@@ -16,9 +16,9 @@ const ProdutosComponent = () => {
     (state: RootState) => state.carrinho.itens
   )
 
-  const produtoEstaNosFavoritos = (produto: ProdutoType) => {
-    return favoritos.some((f) => f.id === produto.id)
-  }
+  const favoritos = useSelector(
+  (state: RootState) => state.carrinho.itens as ProdutoType[]
+)
 
   if (isLoading) {
     return <p>Carregando...</p>
