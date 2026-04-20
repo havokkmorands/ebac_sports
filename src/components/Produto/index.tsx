@@ -1,11 +1,10 @@
-import { Produto as ProdutoType } from '../../App'
+import { useDispatch } from 'react-redux'
+import { adicionar } from '../../store/reducers/carrinho'
+import { Produto as ProdutoType } from '../../services/api'
 import * as S from './styles'
 
 type Props = {
   produto: ProdutoType
-  aoComprar: (produto: ProdutoType) => void
-  favoritar: (produto: ProdutoType) => void
-  estaNosFavoritos: boolean
 }
 
 export const paraReal = (valor: number) =>
@@ -13,27 +12,37 @@ export const paraReal = (valor: number) =>
     valor
   )
 
-const ProdutoComponent = ({
-  produto,
-  aoComprar,
-  favoritar,
-  estaNosFavoritos
-}: Props) => {
+const ProdutoComponent = ({ produto }: Props) => {
+  const dispatch = useDispatch()
+
   return (
     <S.Produto>
       <S.Capa>
-        <img src={produto.imagem} alt={produto.nome} />
+        {/* ATUALIZADO*/}
+        <img src={produto.imagem} alt={produto.titulo} />
       </S.Capa>
-      <S.Titulo>{produto.nome}</S.Titulo>
+
+      {/* ATUALIZACAO */}
+      <S.Titulo>{produto.titulo}</S.Titulo>
+
       <S.Prices>
+        {/* ADICIONADO PRECO ANTIGO  */}
+        {produto.precoAntigo > 0 && (
+          <small
+            style={{
+              textDecoration: 'line-through',
+              marginRight: '8px',
+              color: '#ccc'
+            }}
+          >
+            {paraReal(produto.precoAntigo)}
+          </small>
+        )}
         <strong>{paraReal(produto.preco)}</strong>
       </S.Prices>
-      <S.BtnComprar onClick={() => favoritar(produto)} type="button">
-        {estaNosFavoritos
-          ? '- Remover dos favoritos'
-          : '+ Adicionar aos favoritos'}
-      </S.BtnComprar>
-      <S.BtnComprar onClick={() => aoComprar(produto)} type="button">
+
+      {/* CODIGO DO Botão de Adicionar ao Carrinho usando Redux Dispatch */}
+      <S.BtnComprar onClick={() => dispatch(adicionar(produto))} type="button">
         Adicionar ao carrinho
       </S.BtnComprar>
     </S.Produto>
